@@ -1,138 +1,134 @@
 # Dev Browser
 
-Automação de browser para Claude Code via MCP. Controle o Opera GX (ou Chrome/Edge) diretamente pelo Claude, sem precisar iniciar nada manualmente.
+Browser automation for Claude Code via MCP. Control Opera GX (or Chrome/Edge) directly from Claude without starting anything manually.
 
-Baseado no [dev-browser](https://github.com/sawyerhood/dev-browser) de [Sawyer Hood](https://github.com/sawyerhood), com extensão de funcionalidades: MCP server dedicado, side panel, gerenciamento de tabs, e relay URL configurável.
+Based on [dev-browser](https://github.com/sawyerhood/dev-browser) by [Sawyer Hood](https://github.com/sawyerhood), with extended features: a dedicated MCP server, side panel, tab management, and a configurable relay URL.
 
-## O que faz
+## What It Does
 
-- **Extensão de browser** — Conecta seu navegador ao relay server via Chrome DevTools Protocol (CDP)
-- **MCP Server** — Expõe 10 tools de automação pro Claude Code usar diretamente
-- **Relay auto-start** — O relay inicia automaticamente na primeira tool call, sem setup manual
+- **Browser extension** - Connects your browser to the relay server via Chrome DevTools Protocol (CDP)
+- **MCP Server** - Exposes 10 automation tools for Claude Code to use directly
+- **Relay auto-start** - The relay starts automatically on the first tool call, no manual setup needed
 
-## Instalação
+## Installation
 
-### 1. Instalar dependências do server
+### 1. Install server dependencies
 
 ```bash
 cd skills/dev-browser
 npm install
 ```
 
-### 2. Instalar a extensão no browser
+### 2. Install the browser extension
 
-1. Abra `opera://extensions` (ou `chrome://extensions`)
-2. Ative o **Modo desenvolvedor** (toggle no canto superior direito)
-3. Clique em **Carregar sem compactação** / **Load unpacked**
-4. Selecione a pasta `extension/dist` deste repo
-5. A extensão "dev-browser" vai aparecer na barra
+1. Open `opera://extensions` (or `chrome://extensions`)
+2. Enable **Developer mode** (toggle in the top-right corner)
+3. Click **Load unpacked**
+4. Select the `extension/dist` folder from this repository
+5. The "dev-browser" extension will appear in your toolbar
 
-### 3. Configurar o MCP Server no Claude Code
+### 3. Configure the MCP Server in Claude Code
 
-Adicione no seu `~/.claude/settings.json`, dentro de `"mcpServers"`:
+Add to your `~/.claude/settings.json` inside `"mcpServers"`:
 
 ```json
 "dev-browser": {
   "command": "npx",
-  "args": ["tsx", "/CAMINHO/COMPLETO/dev-browser/skills/dev-browser/scripts/start-mcp.ts"],
-  "cwd": "/CAMINHO/COMPLETO/dev-browser/skills/dev-browser"
+  "args": ["tsx", "/FULL/PATH/dev-browser/skills/dev-browser/scripts/start-mcp.ts"],
+  "cwd": "/FULL/PATH/dev-browser/skills/dev-browser"
 }
 ```
 
-Substitua `/CAMINHO/COMPLETO/` pelo path real onde clonou o repo.
+Replace `/FULL/PATH/` with the actual path where you cloned the repository.
 
-### 4. Reiniciar o Claude Code
+### 4. Restart Claude Code
 
-Feche e abra o Claude Code para ele reconhecer o novo MCP server.
+Close and reopen Claude Code so it picks up the new MCP server.
 
-## Como usar no dia a dia
+## Daily Usage
 
-### Fluxo básico
+### Basic Workflow
 
-1. **Abra o browser** normalmente (Opera GX, Chrome, Edge)
-2. **Clique na extensão** dev-browser na barra — ela vai conectar ao relay
-3. **Use o Claude** normalmente — ele agora tem acesso às tools de browser
+1. **Open your browser** normally (Opera GX, Chrome, Edge)
+2. **Click the dev-browser extension** in the toolbar - it will connect to the relay
+3. **Use Claude** normally - it now has access to the browser tools
 
-O Claude pode fazer coisas como:
+Claude can do things like:
 
 ```
-"Abre o google e pesquisa por X"
-"Faz um screenshot da página atual"
-"Clica no botão de login"
-"Lê o conteúdo da página"
-"Preenche o formulário com meus dados"
+"Open Google and search for X"
+"Take a screenshot of the current page"
+"Click the login button"
+"Read the page content"
+"Fill out the form with my details"
 ```
 
-### Tools disponíveis
+### Available Tools
 
-| Tool | O que faz |
-|------|-----------|
-| `browser_list_tabs` | Lista todas as tabs abertas no browser |
-| `browser_attach_tab` | Conecta a uma tab específica para automação |
-| `browser_snapshot` | Lista targets controlados (tabs já conectadas) |
-| `browser_navigate` | Navega para uma URL |
-| `browser_read_page` | Lê o texto da página (ou de um elemento específico) |
-| `browser_screenshot` | Tira screenshot e salva como PNG |
-| `browser_click` | Clica em um elemento (por CSS selector ou texto) |
-| `browser_type` | Digita texto em um input |
-| `browser_evaluate` | Executa JavaScript na página |
-| `browser_get_snapshot` | Retorna a árvore ARIA de acessibilidade da página |
+| Tool | What it does |
+|------|--------------|
+| `browser_list_tabs` | Lists all open tabs in the browser |
+| `browser_attach_tab` | Attaches to a specific tab for automation |
+| `browser_snapshot` | Lists controlled targets (already connected tabs) |
+| `browser_navigate` | Navigates to a URL |
+| `browser_read_page` | Reads the text of the page (or of a specific element) |
+| `browser_screenshot` | Takes a screenshot and saves it as PNG |
+| `browser_click` | Clicks an element (by CSS selector or text) |
+| `browser_type` | Types text into an input |
+| `browser_evaluate` | Executes JavaScript on the page |
+| `browser_get_snapshot` | Returns the ARIA accessibility tree of the page |
 
-### Exemplos práticos
+### Practical Examples
 
-**Pesquisar algo:**
-> "Lista as tabs, attach na do Google, pesquisa 'playwright mcp' e me mostra os resultados"
+**Search something:**
+> "List the tabs, attach to the Google tab, search for 'playwright mcp', and show me the results"
 
-**Preencher formulário:**
-> "Attach na tab do formulário, preenche o campo email com 'meu@email.com' e clica em Enviar"
+**Fill out a form:**
+> "Attach to the form tab, fill in the email field with 'my@email.com', and click Submit"
 
-**Inspecionar página:**
-> "Faz um screenshot da página atual" ou "Lê o conteúdo do body"
+**Inspect a page:**
+> "Take a screenshot of the current page" or "Read the body content"
 
 **Debug/Dev:**
-> "Executa `document.querySelectorAll('a').length` na página" (via browser_evaluate)
+> "Run `document.querySelectorAll('a').length` on the page" (via `browser_evaluate`)
 
-## Arquitetura
+## Architecture
 
 ```
 Browser (Opera/Chrome/Edge)
-    │
-    │ Chrome DevTools Protocol
-    │
-    ▼
-Extensão (extension/dist)
-    │
-    │ WebSocket
-    │
-    ▼
-Relay Server (auto-start na porta 9222)
-    │
-    │ HTTP + CDP
-    │
-    ▼
+    |
+    | Chrome DevTools Protocol
+    v
+Extension (extension/dist)
+    |
+    | WebSocket
+    v
+Relay Server (auto-start on port 9222)
+    |
+    | HTTP + CDP
+    v
 MCP Server (stdio)
-    │
-    │ MCP Protocol
-    │
-    ▼
+    |
+    | MCP Protocol
+    v
 Claude Code
 ```
 
-- **Extensão** — Roda no browser, intercepta o CDP e encaminha via WebSocket pro relay
-- **Relay** — Ponte WebSocket entre a extensão e clientes Playwright
-- **MCP Server** — Traduz tool calls do Claude em comandos Playwright
-- **Lazy init** — O relay só inicia quando o Claude chama a primeira tool
+- **Extension** - Runs in the browser, intercepts CDP, and forwards over WebSocket to the relay
+- **Relay** - WebSocket bridge between the extension and Playwright clients
+- **MCP Server** - Translates Claude tool calls into Playwright commands
+- **Lazy init** - The relay only starts when Claude calls the first tool
 
-## Desenvolvimento
+## Development
 
-### Extensão
+### Extension
 
 ```bash
 cd extension
 npm install
-npm run dev        # Dev mode com hot reload
-npm run build      # Build para produção
-npm run test:run   # Rodar testes
+npm run dev        # Dev mode with hot reload
+npm run build      # Production build
+npm run test:run   # Run tests
 ```
 
 ### Server/MCP
@@ -140,16 +136,16 @@ npm run test:run   # Rodar testes
 ```bash
 cd skills/dev-browser
 npm install
-npm test                          # Testes
+npm test                          # Run tests
 npx tsc --noEmit                  # Type check
-npx tsx scripts/start-mcp.ts      # Rodar MCP server manualmente
-npx tsx scripts/start-relay.ts    # Rodar relay standalone
+npx tsx scripts/start-mcp.ts      # Run MCP server manually
+npx tsx scripts/start-relay.ts    # Run relay standalone
 ```
 
-## Créditos
+## Credits
 
-Projeto original: [sawyerhood/dev-browser](https://github.com/sawyerhood/dev-browser) por [Sawyer Hood](https://github.com/sawyerhood)
+Original project: [sawyerhood/dev-browser](https://github.com/sawyerhood/dev-browser) by [Sawyer Hood](https://github.com/sawyerhood)
 
-## Licença
+## License
 
 MIT
